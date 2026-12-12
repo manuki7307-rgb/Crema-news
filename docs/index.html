@@ -15,14 +15,14 @@
   .board {
     display: flex;
     width: 100%; height: 100%;
-    padding: 24px;
-    gap: 24px;
+    padding: 20px;
+    gap: 20px;
   }
-  /* 왼쪽: 부부 실시간 메모 영역 (65%) */
+  /* 왼쪽: 부부 실시간 누적 쪽지 영역 (66%) */
   .memo-panel {
-    flex: 65;
+    flex: 66;
     border: 3px solid #000000;
-    padding: 24px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -32,50 +32,89 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #000000;
-    padding-bottom: 12px;
+    padding-bottom: 10px;
   }
   .memo-badge {
     background: #000000; color: #FFFFFF;
     font-size: 16px; font-weight: 800;
-    padding: 5px 12px;
+    padding: 4px 12px;
   }
-  .memo-meta {
-    font-size: 16px; font-weight: 700;
-  }
-  .memo-body {
+  .memo-meta { font-size: 15px; font-weight: 700; }
+
+  .memo-list {
     flex: 1;
     display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .memo-card {
+    border: 2px solid #000000;
+    padding: 12px 14px;
+  }
+  .memo-card.latest {
+    border-width: 3px;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    padding: 20px 4px;
-    font-size: 28px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #000000;
+    padding-bottom: 4px;
+  }
+  .tag-unread {
+    background: #000000; color: #FFFFFF;
+    padding: 2px 7px; font-size: 12px; font-weight: 800;
+  }
+  .tag-read {
+    border: 1.5px solid #000000;
+    padding: 1px 6px; font-size: 12px; font-weight: 800;
+  }
+  .card-text {
+    font-size: 21px;
     font-weight: 800;
-    line-height: 1.55;
+    line-height: 1.4;
     word-break: keep-all;
   }
-  .memo-empty {
-    color: #555555;
-    font-size: 22px;
-    font-weight: 600;
+  .memo-card.latest .card-text {
+    font-size: 24px;
   }
+  .memo-empty {
+    margin: auto 0;
+    color: #444444;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
   .memo-footer {
     display: flex;
     justify-content: flex-end;
-    border-top: 1.5px solid #000000;
-    padding-top: 12px;
+    gap: 10px;
+    border-top: 2px solid #000000;
+    padding-top: 10px;
   }
-  .clear-touch-btn {
+  .touch-btn {
     background: #FFFFFF; color: #000000;
     border: 2px solid #000000;
-    font-size: 16px; font-weight: 800;
-    padding: 8px 18px;
+    font-size: 15px; font-weight: 800;
+    padding: 8px 16px;
     cursor: pointer;
   }
+  .touch-btn.primary {
+    background: #000000; color: #FFFFFF;
+  }
 
-  /* 오른쪽: 날짜 · 시계 · 보정동 날씨 (35%) */
+  /* 오른쪽: 날짜 · 시계 · 보정동 날씨 (34%) */
   .info-panel {
-    flex: 35;
+    flex: 34;
     border: 3px solid #000000;
-    padding: 24px 18px;
+    padding: 20px 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -83,33 +122,28 @@
   }
   .date-box {
     border-bottom: 2px solid #000000;
-    padding-bottom: 16px;
+    padding-bottom: 14px;
   }
-  .date-text {
-    font-size: 20px; font-weight: 800; line-height: 1.4;
-  }
-  .clock-text {
-    font-size: 46px; font-weight: 900; letter-spacing: -1px;
-    margin-top: 10px;
-  }
+  .date-text { font-size: 19px; font-weight: 800; line-height: 1.4; }
+  .clock-text { font-size: 44px; font-weight: 900; letter-spacing: -1px; margin-top: 8px; }
   .weather-box {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 16px 0;
+    padding: 12px 0;
   }
   .loc-label {
-    font-size: 16px; font-weight: 800;
+    font-size: 15px; font-weight: 800;
     background: #000000; color: #FFFFFF;
-    display: inline-block; padding: 3px 10px; margin: 0 auto 14px auto;
+    display: inline-block; padding: 3px 10px; margin: 0 auto 12px auto;
   }
-  .weather-icon { font-size: 48px; margin-bottom: 8px; }
-  .temp-text { font-size: 40px; font-weight: 900; }
-  .weather-desc { font-size: 18px; font-weight: 700; margin-top: 6px; }
+  .weather-icon { font-size: 44px; margin-bottom: 6px; }
+  .temp-text { font-size: 38px; font-weight: 900; }
+  .weather-desc { font-size: 17px; font-weight: 700; margin-top: 4px; }
   .sub-footer {
     border-top: 1.5px solid #000000;
-    padding-top: 10px;
+    padding-top: 8px;
     font-size: 13px; font-weight: 700;
   }
 </style>
@@ -119,13 +153,16 @@
     <section class="memo-panel">
       <div class="memo-header">
         <span class="memo-badge">우리 부부 쪽지함</span>
-        <span class="memo-meta" id="memoMeta">대기 중</span>
+        <span class="memo-meta" id="memoCount">대기 중</span>
       </div>
-      <div class="memo-body" id="memoBody">
-        <span class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</span>
+
+      <div class="memo-list" id="memoList">
+        <div class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</div>
       </div>
+
       <div class="memo-footer">
-        <button type="button" class="clear-touch-btn" onclick="clearOnCrema()">확인 · 화면 비우기</button>
+        <button type="button" class="touch-btn" onclick="clearAllOnCrema()">전체 비우기</button>
+        <button type="button" class="touch-btn primary" onclick="markAllRead()">✔ 읽음 확인</button>
       </div>
     </section>
 
@@ -147,7 +184,8 @@
   </div>
 
 <script>
-  const DB_URL = "https://crema-memo-default-rtdb.firebaseio.com/memo.json";
+  const DB_BASE = "https://crema-memo-default-rtdb.firebaseio.com/memos";
+  let cachedEntries = [];
 
   function updateClock() {
     const now = new Date();
@@ -162,39 +200,85 @@
     document.getElementById('clockText').innerText = `${hh}:${mm}`;
   }
 
-  async function fetchMemo() {
+  function formatTimeOnly() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  async function fetchMemos() {
     try {
-      const res = await fetch(DB_URL + "?t=" + Date.now());
+      const res = await fetch(DB_BASE + ".json?t=" + Date.now());
       const data = await res.json();
-      const bodyEl = document.getElementById('memoBody');
-      const metaEl = document.getElementById('memoMeta');
-      if (data && data.text && data.text.trim() !== "") {
-        metaEl.innerText = `${data.sender || '가족'} · ${data.time || ''}`;
-        bodyEl.innerHTML = data.text.replace(/\n/g, '<br>');
-      } else {
-        metaEl.innerText = "비어 있음";
-        bodyEl.innerHTML = `<span class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</span>`;
+      const listEl = document.getElementById('memoList');
+      const countEl = document.getElementById('memoCount');
+
+      if (!data) {
+        cachedEntries = [];
+        countEl.innerText = "0건";
+        listEl.innerHTML = `<div class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</div>`;
+        document.getElementById('syncStatus').innerText = "자동 갱신 정상";
+        return;
       }
+
+      cachedEntries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      const unreadCount = cachedEntries.filter(([_, v]) => !v.read).length;
+      countEl.innerText = unreadCount > 0 ? `새 쪽지 ${unreadCount}건 / 총 ${cachedEntries.length}건` : `총 ${cachedEntries.length}건 (모두 확인)`;
+
+      // 크레마 화면 가독성을 위해 최신 4건까지 표시
+      const visible = cachedEntries.slice(0, 4);
+      listEl.innerHTML = visible.map(([id, item], idx) => {
+        const statusTag = item.read
+          ? `<span class="tag-read">확인완료 ${item.readTime || ''}</span>`
+          : `<span class="tag-unread">새 쪽지</span>`;
+        return `
+          <div class="memo-card ${idx === 0 ? 'latest' : ''}">
+            <div class="card-top">
+              <span>${item.sender || '가족'} · ${item.time || ''}</span>
+              ${statusTag}
+            </div>
+            <div class="card-text">${(item.text || '').replace(/\n/g, '<br>')}</div>
+          </div>
+        `;
+      }).join('');
+
       document.getElementById('syncStatus').innerText = "자동 갱신 정상";
     } catch (e) {
       document.getElementById('syncStatus').innerText = "연결 확인 중...";
     }
   }
 
-  async function clearOnCrema() {
+  async function markAllRead() {
+    if (!cachedEntries.length) return;
+    const nowStr = formatTimeOnly();
+    const updates = {};
+    cachedEntries.forEach(([id, item]) => {
+      if (!item.read) {
+        updates[`${id}/read`] = true;
+        updates[`${id}/readTime`] = nowStr;
+      }
+    });
+    if (Object.keys(updates).length === 0) return;
     try {
-      await fetch(DB_URL, {
-        method: "PUT",
+      await fetch(DB_BASE + ".json", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sender: "", text: "", time: "", updatedAt: Date.now() })
+        body: JSON.stringify(updates)
       });
-      fetchMemo();
+      fetchMemos();
+    } catch (e) {}
+  }
+
+  async function clearAllOnCrema() {
+    try {
+      await fetch(DB_BASE + ".json", { method: "DELETE" });
+      fetchMemos();
     } catch (e) {}
   }
 
   async function fetchWeather() {
     try {
-      // 용인시 기흥구 보정동 좌표 (37.319, 127.109)
       const url = "https://api.open-meteo.com/v1/forecast?latitude=37.319&longitude=127.109&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
       const res = await fetch(url);
       const data = await res.json();
@@ -217,12 +301,13 @@
   }
 
   updateClock();
-  fetchMemo();
+  fetchMemos();
   fetchWeather();
 
-  setInterval(updateClock, 15000);       // 15초마다 시계 갱신
-  setInterval(fetchMemo, 20000);         // 20초마다 새 쪽지 확인
-  setInterval(fetchWeather, 1800000);    // 30분마다 날씨 갱신
+  setInterval(updateClock, 15000);
+  setInterval(fetchMemos, 15000);
+  setInterval(fetchWeather, 1800000);
 </script>
 </body>
 </html>
+
