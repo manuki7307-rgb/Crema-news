@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 집 크레마 쪽지 보내기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #F4F5F7;
+    color: #111;
+    padding: 24px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  p.sub { font-size: 14px; color: #555; margin-bottom: 20px; }
+  .card {
+    background: #FFF;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #333; }
+  .sender-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .sender-btn {
+    flex: 1; padding: 10px; border: 1.5px solid #DDD; border-radius: 10px;
+    background: #FFF; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .sender-btn.active { background: #111; color: #FFF; border-color: #111; }
+  textarea {
+    width: 100%; height: 140px; padding: 14px; border: 1.5px solid #DDD;
+    border-radius: 12px; font-size: 16px; line-height: 1.5; resize: none;
+    margin-bottom: 14px;
+  }
+  textarea:focus { outline: none; border-color: #111; }
+  .btn-group { display: flex; gap: 10px; }
+  button.action {
+    flex: 1; padding: 14px; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .send-btn { background: #111; color: #FFF; flex: 2; }
+  .clear-btn { background: #E9ECEF; color: #333; }
+  .status { margin-top: 14px; font-size: 14px; font-weight: 600; text-align: center; color: #0A7B3E; min-height: 20px; }
+  .preview-box {
+    margin-top: 20px; background: #FFF; border-radius: 16px; padding: 16px;
+    border: 1px dashed #CCC; font-size: 14px; color: #444;
+  }
+</style>
+</head>
+<body>
+  <h1>우리 집 크레마 쪽지함</h1>
+  <p class="sub">입력하면 거실 크레마 화면에 실시간으로 표시됩니다.</p>
+
+  <div class="card">
+    <label>보내는 사람</label>
+    <div class="sender-row">
+      <button type="button" class="sender-btn active" onclick="selectSender('남편', this)">남편 (만욱)</button>
+      <button type="button" class="sender-btn" onclick="selectSender('아내', this)">아내</button>
+    </div>
+
+    <label>오늘 한 일 / 전할 말</label>
+    <textarea id="msgInput" placeholder="예: 점심 헬스장 푸쉬업 완료! 오늘 저녁은 7시쯤 도착 예정이야~"></textarea>
+
+    <div class="btn-group">
+      <button type="button" class="action clear-btn" onclick="clearMemo()">화면 지우기</button>
+      <button type="button" class="action send-btn" onclick="sendMemo()">크레마로 보내기</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="preview-box" id="currentPreview">현재 크레마에 표시된 내용 불러오는 중...</div>
+
+<script>
+  const DB_URL = "https://crema-memo-default-rtdb.firebaseio.com/memo.json";
+  let currentSender = "남편";
+
+  function selectSender(name, btn) {
+    currentSender = name;
+    document.querySelectorAll('.sender-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function formatNow() {
+    const now = new Date();
+    const days = ['일','월','화','수','목','금','토'];
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    const day = days[now.getDay()];
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${m}월 ${d}일 (${day}) ${hh}:${mm}`;
+  }
+
+  async function loadCurrent() {
+    try {
+      const res = await fetch(DB_URL);
+      const data = await res.json();
+      const box = document.getElementById('currentPreview');
+      if (data && data.text) {
+        box.innerHTML = `<b>[현재 크레마 화면]</b> (${data.sender} · ${data.time})<br><br>${data.text.replace(/\n/g, '<br>')}`;
+      } else {
+        box.innerHTML = `<b>[현재 크레마 화면]</b> 비어 있음 (대기 중)`;
+      }
+    } catch (e) {
+      document.getElementById('currentPreview').innerText = "연결 확인 필요";
+    }
+  }
+
+  async function sendMemo() {
+    const text = document.getElementById('msgInput').value.trim();
+    if (!text) {
+      alert("보낼 내용을 입력해 주세요.");
+      return;
+    }
+    const payload = {
+      sender: currentSender,
+      text: text,
+      time: formatNow(),
+      updatedAt: Date.now()
+    };
+    const status = document.getElementById('status');
+    status.innerText = "전송 중...";
+    try {
+      await fetch(DB_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      status.innerText = "✔ 크레마로 전송 완료!";
+      document.getElementById('msgInput').value = "";
+      loadCurrent();
+    } catch (e) {
+      status.innerText = "전송 실패: " + e.message;
+    }
+  }
+
+  async function clearMemo() {
+    if (!confirm("크레마 화면의 메모를 비울까요?")) return;
+    const status = document.getElementById('status');
+    status.innerText = "비우는 중...";
+    try {
+      await fetch(DB_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: "", text: "", time: formatNow(), updatedAt: Date.now() })
+      });
+      status.innerText = "✔ 크레마 화면을 비웠습니다.";
+      loadCurrent();
+    } catch (e) {
+      status.innerText = "오류: " + e.message;
+    }
+  }
+
+  loadCurrent();
+</script>
+</body>
+</html>
