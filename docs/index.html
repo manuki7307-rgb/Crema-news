@@ -12,237 +12,371 @@
     font-family: "Noto Serif KR", "NanumMyeongjo", serif;
     overflow: hidden;
   }
+
+  /* 야간 취침 모드 (23:00 ~ 07:00) */
+  .sleep-screen {
+    display: none;
+    width: 100%; height: 100%;
+    background: #111111; color: #CCCCCC;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .sleep-screen.active { display: flex; }
+  .sleep-clock { font-size: 56px; font-weight: 900; color: #FFFFFF; }
+  .sleep-msg { font-size: 20px; font-weight: 700; }
+
   .board {
     display: flex;
     width: 100%; height: 100%;
-    padding: 20px;
-    gap: 20px;
+    padding: 14px;
+    gap: 14px;
   }
-  /* 왼쪽: 부부 실시간 누적 쪽지 영역 (66%) */
-  .memo-panel {
+  .board.hidden { display: none; }
+
+  /* 왼쪽 영역 (66%): 위(쪽지) + 아래(월간 달력) */
+  .left-col {
     flex: 66;
-    border: 3px solid #000000;
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+
+  /* 왼쪽 위: 실시간 쪽지함 (44%) */
+  .memo-panel {
+    flex: 44;
+    border: 2.5px solid #000000;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow: hidden;
   }
-  .memo-header {
+  .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #000000;
-    padding-bottom: 10px;
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 6px;
   }
-  .memo-badge {
+  .badge-black {
     background: #000000; color: #FFFFFF;
-    font-size: 16px; font-weight: 800;
-    padding: 4px 12px;
+    font-size: 14px; font-weight: 800;
+    padding: 2px 10px;
   }
-  .memo-meta { font-size: 15px; font-weight: 700; }
+  .meta-small { font-size: 13px; font-weight: 700; }
 
   .memo-list {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 14px 0;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 0;
     overflow: hidden;
   }
   .memo-card {
-    border: 2px solid #000000;
-    padding: 12px 14px;
+    border: 1.5px solid #000000;
+    padding: 7px 10px;
   }
-  .memo-card.latest {
-    border-width: 3px;
-  }
+  .memo-card.latest { border-width: 2.5px; }
   .card-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
-    margin-bottom: 6px;
-    border-bottom: 1px solid #000000;
-    padding-bottom: 4px;
+    margin-bottom: 3px;
   }
-  .tag-unread {
-    background: #000000; color: #FFFFFF;
-    padding: 2px 7px; font-size: 12px; font-weight: 800;
-  }
-  .tag-read {
-    border: 1.5px solid #000000;
-    padding: 1px 6px; font-size: 12px; font-weight: 800;
-  }
-  .card-text {
-    font-size: 21px;
-    font-weight: 800;
-    line-height: 1.4;
-    word-break: keep-all;
-  }
-  .memo-card.latest .card-text {
-    font-size: 24px;
-  }
-  .memo-empty {
-    margin: auto 0;
-    color: #444444;
-    font-size: 21px;
-    font-weight: 700;
-    line-height: 1.5;
-  }
+  .tag-unread { background: #000; color: #FFF; padding: 1px 5px; font-size: 11px; }
+  .tag-read { border: 1px solid #000; padding: 0 5px; font-size: 11px; }
+  .card-text { font-size: 17px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+  .memo-card.latest .card-text { font-size: 19px; }
+  .memo-empty { color: #555; font-size: 16px; font-weight: 700; text-align: center; }
 
   .memo-footer {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    border-top: 2px solid #000000;
-    padding-top: 10px;
+    gap: 8px;
   }
   .touch-btn {
-    background: #FFFFFF; color: #000000;
-    border: 2px solid #000000;
-    font-size: 15px; font-weight: 800;
-    padding: 8px 16px;
-    cursor: pointer;
+    background: #FFF; color: #000; border: 1.5px solid #000;
+    font-size: 13px; font-weight: 800; padding: 4px 12px; cursor: pointer;
   }
-  .touch-btn.primary {
-    background: #000000; color: #FFFFFF;
+  .touch-btn.primary { background: #000; color: #FFF; }
+
+  /* 왼쪽 아래: 월간 일정 달력 (56%) */
+  .cal-panel {
+    flex: 56;
+    border: 2.5px solid #000000;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cal-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-top: 1.5px solid #000;
+    border-left: 1.5px solid #000;
+    margin-top: 6px;
+  }
+  .cal-dow {
+    border-right: 1.5px solid #000;
+    border-bottom: 1.5px solid #000;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 0;
+    background: #EFEFEF;
+  }
+  .cal-cell {
+    border-right: 1.5px solid #000;
+    border-bottom: 1.5px solid #000;
+    padding: 2px 3px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  .cal-day-num {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .cal-cell.today .cal-day-num {
+    background: #000; color: #FFF;
+    display: inline-block; padding: 1px 4px;
+    width: fit-content;
+  }
+  .cal-event-tag {
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.15;
+    background: #E8E8E8;
+    padding: 1px 3px;
+    word-break: keep-all;
   }
 
-  /* 오른쪽: 날짜 · 시계 · 보정동 날씨 (34%) */
-  .info-panel {
+  /* 오른쪽 영역 (34%): 날짜 · 시계 · 현재 날씨 + 주간 예보 */
+  .right-col {
     flex: 34;
-    border: 3px solid #000000;
-    padding: 20px 16px;
+    border: 2.5px solid #000000;
+    padding: 14px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     text-align: center;
   }
-  .date-box {
-    border-bottom: 2px solid #000000;
-    padding-bottom: 14px;
+  .date-box { border-bottom: 2px solid #000; padding-bottom: 10px; }
+  .date-text { font-size: 17px; font-weight: 800; }
+  .clock-text { font-size: 40px; font-weight: 900; letter-spacing: -1px; margin-top: 4px; }
+
+  .now-weather { padding: 10px 0; border-bottom: 1.5px solid #000; }
+  .loc-label {
+    font-size: 13px; font-weight: 800;
+    background: #000; color: #FFF;
+    display: inline-block; padding: 2px 8px; margin-bottom: 6px;
   }
-  .date-text { font-size: 19px; font-weight: 800; line-height: 1.4; }
-  .clock-text { font-size: 44px; font-weight: 900; letter-spacing: -1px; margin-top: 8px; }
-  .weather-box {
+  .now-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
+  .now-icon { font-size: 36px; }
+  .now-temp { font-size: 34px; font-weight: 900; }
+  .now-desc { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+  .weekly-box {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 12px 0;
+    justify-content: space-evenly;
+    padding-top: 6px;
   }
-  .loc-label {
-    font-size: 15px; font-weight: 800;
-    background: #000000; color: #FFFFFF;
-    display: inline-block; padding: 3px 10px; margin: 0 auto 12px auto;
+  .weekly-title { font-size: 13px; font-weight: 800; text-align: left; border-bottom: 1px solid #000; padding-bottom: 3px; }
+  .week-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 0;
   }
-  .weather-icon { font-size: 44px; margin-bottom: 6px; }
-  .temp-text { font-size: 38px; font-weight: 900; }
-  .weather-desc { font-size: 17px; font-weight: 700; margin-top: 4px; }
   .sub-footer {
-    border-top: 1.5px solid #000000;
-    padding-top: 8px;
-    font-size: 13px; font-weight: 700;
+    border-top: 1px solid #000;
+    padding-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
   }
 </style>
 </head>
 <body>
-  <div class="board">
-    <section class="memo-panel">
-      <div class="memo-header">
-        <span class="memo-badge">우리 부부 쪽지함</span>
-        <span class="memo-meta" id="memoCount">대기 중</span>
-      </div>
 
-      <div class="memo-list" id="memoList">
-        <div class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</div>
-      </div>
+  <!-- 야간 취침 화면 (23:00 ~ 06:59) -->
+  <div class="sleep-screen" id="sleepScreen">
+    <div class="sleep-clock" id="sleepClock">23:00</div>
+    <div class="sleep-msg">야간 취침 모드 중입니다 (오전 7시 자동 켜짐)</div>
+  </div>
 
-      <div class="memo-footer">
-        <button type="button" class="touch-btn" onclick="clearAllOnCrema()">전체 비우기</button>
-        <button type="button" class="touch-btn primary" onclick="markAllRead()">✔ 읽음 확인</button>
-      </div>
-    </section>
+  <!-- 주간 대시보드 -->
+  <div class="board" id="mainBoard">
+    <div class="left-col">
+      <!-- 왼쪽 위: 실시간 쪽지함 -->
+      <section class="memo-panel">
+        <div class="panel-header">
+          <span class="badge-black">우리 부부 쪽지함</span>
+          <span class="meta-small" id="memoCount">대기 중</span>
+        </div>
+        <div class="memo-list" id="memoList">
+          <div class="memo-empty">도착한 쪽지가 없습니다.</div>
+        </div>
+        <div class="memo-footer">
+          <button type="button" class="touch-btn" onclick="clearAllOnCrema()">비우기</button>
+          <button type="button" class="touch-btn primary" onclick="markAllRead()">✔ 읽음 확인</button>
+        </div>
+      </section>
 
-    <aside class="info-panel">
+      <!-- 왼쪽 아래: 이번 달 공유 일정 달력 -->
+      <section class="cal-panel">
+        <div class="panel-header">
+          <span class="badge-black" id="calMonthTitle">이번 달 일정</span>
+          <span class="meta-small">오늘 기준 자동 표시</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 시계 + 현재 날씨 + 주간 예보 -->
+    <aside class="right-col">
       <div class="date-box">
         <div class="date-text" id="dateText">--월 --일 (-)</div>
         <div class="clock-text" id="clockText">--:--</div>
       </div>
 
-      <div class="weather-box">
+      <div class="now-weather">
         <div class="loc-label">용인 보정동</div>
-        <div class="weather-icon" id="weatherIcon">☀️</div>
-        <div class="temp-text" id="tempText">--°</div>
-        <div class="weather-desc" id="weatherDesc">날씨 불러오는 중</div>
+        <div class="now-row">
+          <span class="now-icon" id="weatherIcon">☀️</span>
+          <span class="now-temp" id="tempText">--°</span>
+        </div>
+        <div class="now-desc" id="weatherDesc">날씨 불러오는 중</div>
       </div>
 
-      <div class="sub-footer" id="syncStatus">실시간 동기화 중</div>
+      <div class="weekly-box">
+        <div class="weekly-title">주간 예보 (보정동)</div>
+        <div id="weeklyList">불러오는 중...</div>
+      </div>
+
+      <div class="sub-footer" id="syncStatus">실시간 동기화 정상</div>
     </aside>
   </div>
 
 <script>
-  const DB_BASE = "https://crema-memo-default-rtdb.firebaseio.com/memos";
+  const DB_MEMOS = "https://crema-memo-default-rtdb.firebaseio.com/memos";
+  const DB_EVENTS = "https://crema-memo-default-rtdb.firebaseio.com/events";
   let cachedEntries = [];
+  let cachedEvents = {};
 
-  function updateClock() {
+  function getWeatherEmoji(code) {
+    if (code >= 1 && code <= 3) return { icon: "⛅", desc: "구름 조금" };
+    if (code >= 45 && code <= 48) return { icon: "🌫️", desc: "안개" };
+    if (code >= 51 && code <= 67) return { icon: "🌧️", desc: "비" };
+    if (code >= 71 && code <= 77) return { icon: "❄️", desc: "눈" };
+    if (code >= 80) return { icon: "🌦️", desc: "소나기" };
+    return { icon: "☀️", desc: "맑음" };
+  }
+
+  function updateClockAndSleep() {
     const now = new Date();
+    const hour = now.getHours();
+    const hh = String(hour).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const timeStr = `${hh}:${mm}`;
+
+    // 밤 23시 ~ 오전 6시 59분 야간 취침 모드
+    const isNight = (hour >= 23 || hour < 7);
+    document.getElementById('sleepScreen').classList.toggle('active', isNight);
+    document.getElementById('mainBoard').classList.toggle('hidden', isNight);
+    document.getElementById('sleepClock').innerText = timeStr;
+
     const days = ['일','월','화','수','목','금','토'];
-    const y = now.getFullYear();
-    const m = now.getMonth() + 1;
-    const d = now.getDate();
-    const day = days[now.getDay()];
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('dateText').innerHTML = `${y}년<br>${m}월 ${d}일 (${day})`;
-    document.getElementById('clockText').innerText = `${hh}:${mm}`;
+    document.getElementById('dateText').innerText = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+    document.getElementById('clockText').innerText = timeStr;
   }
 
-  function formatTimeOnly() {
+  function renderCalendar() {
     const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    return `${hh}:${mm}`;
+    const year = now.getFullYear();
+    const month = now.getMonth(); // 0-indexed
+    const todayDate = now.getDate();
+
+    document.getElementById('calMonthTitle').innerText = `${year}년 ${month + 1}월 부부 일정`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const dows = ['일','월','화','수','목','금','토'];
+
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="cal-cell"></div>`;
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const ev = cachedEvents[dateKey];
+      const isToday = (d === todayDate);
+      html += `
+        <div class="cal-cell ${isToday ? 'today' : ''}">
+          <div class="cal-day-num">${d}</div>
+          ${ev && ev.title ? `<div class="cal-event-tag">${ev.title}</div>` : ''}
+        </div>
+      `;
+    }
+    document.getElementById('calGrid').innerHTML = html;
   }
 
-  async function fetchMemos() {
+  async function fetchData() {
     try {
-      const res = await fetch(DB_BASE + ".json?t=" + Date.now());
-      const data = await res.json();
+      const [mRes, eRes] = await Promise.all([
+        fetch(DB_MEMOS + ".json?t=" + Date.now()),
+        fetch(DB_EVENTS + ".json?t=" + Date.now())
+      ]);
+      const mData = await mRes.json();
+      const eData = await eRes.json();
+
+      cachedEvents = eData || {};
+      renderCalendar();
+
       const listEl = document.getElementById('memoList');
       const countEl = document.getElementById('memoCount');
 
-      if (!data) {
+      if (!mData) {
         cachedEntries = [];
         countEl.innerText = "0건";
-        listEl.innerHTML = `<div class="memo-empty">도착한 쪽지가 없습니다.<br>스마트폰에서 오늘 한 일을 보내보세요.</div>`;
-        document.getElementById('syncStatus').innerText = "자동 갱신 정상";
-        return;
-      }
+        listEl.innerHTML = `<div class="memo-empty">도착한 쪽지가 없습니다.</div>`;
+      } else {
+        cachedEntries = Object.entries(mData).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+        const unread = cachedEntries.filter(([_, v]) => !v.read).length;
+        countEl.innerText = unread > 0 ? `새 쪽지 ${unread}건 / 총 ${cachedEntries.length}건` : `총 ${cachedEntries.length}건 (모두 확인)`;
 
-      cachedEntries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      const unreadCount = cachedEntries.filter(([_, v]) => !v.read).length;
-      countEl.innerText = unreadCount > 0 ? `새 쪽지 ${unreadCount}건 / 총 ${cachedEntries.length}건` : `총 ${cachedEntries.length}건 (모두 확인)`;
-
-      // 크레마 화면 가독성을 위해 최신 4건까지 표시
-      const visible = cachedEntries.slice(0, 4);
-      listEl.innerHTML = visible.map(([id, item], idx) => {
-        const statusTag = item.read
-          ? `<span class="tag-read">확인완료 ${item.readTime || ''}</span>`
-          : `<span class="tag-unread">새 쪽지</span>`;
-        return `
-          <div class="memo-card ${idx === 0 ? 'latest' : ''}">
-            <div class="card-top">
-              <span>${item.sender || '가족'} · ${item.time || ''}</span>
-              ${statusTag}
+        // 상단 공간에 맞게 최신 2건 표시
+        listEl.innerHTML = cachedEntries.slice(0, 2).map(([id, item], idx) => {
+          const tag = item.read
+            ? `<span class="tag-read">확인 ${item.readTime || ''}</span>`
+            : `<span class="tag-unread">새 쪽지</span>`;
+          return `
+            <div class="memo-card ${idx === 0 ? 'latest' : ''}">
+              <div class="card-top">
+                <span>${item.sender || '가족'} · ${item.time || ''}</span>
+                ${tag}
+              </div>
+              <div class="card-text">${(item.text || '').replace(/\n/g, ' ')}</div>
             </div>
-            <div class="card-text">${(item.text || '').replace(/\n/g, '<br>')}</div>
-          </div>
-        `;
-      }).join('');
-
+          `;
+        }).join('');
+      }
       document.getElementById('syncStatus').innerText = "자동 갱신 정상";
     } catch (e) {
       document.getElementById('syncStatus').innerText = "연결 확인 중...";
@@ -251,7 +385,8 @@
 
   async function markAllRead() {
     if (!cachedEntries.length) return;
-    const nowStr = formatTimeOnly();
+    const now = new Date();
+    const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const updates = {};
     cachedEntries.forEach(([id, item]) => {
       if (!item.read) {
@@ -260,54 +395,63 @@
       }
     });
     if (Object.keys(updates).length === 0) return;
-    try {
-      await fetch(DB_BASE + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates)
-      });
-      fetchMemos();
-    } catch (e) {}
+    await fetch(DB_MEMOS + ".json", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates)
+    });
+    fetchData();
   }
 
   async function clearAllOnCrema() {
-    try {
-      await fetch(DB_BASE + ".json", { method: "DELETE" });
-      fetchMemos();
-    } catch (e) {}
+    await fetch(DB_MEMOS + ".json", { method: "DELETE" });
+    fetchData();
   }
 
   async function fetchWeather() {
     try {
-      const url = "https://api.open-meteo.com/v1/forecast?latitude=37.319&longitude=127.109&current=temperature_2m,weather_code&timezone=Asia%2FSeoul";
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=37.319&longitude=127.109&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=5";
       const res = await fetch(url);
       const data = await res.json();
-      const temp = Math.round(data.current.temperature_2m);
-      const code = data.current.weather_code;
-      document.getElementById('tempText').innerText = `${temp}°`;
 
-      let icon = "☀️", desc = "맑음";
-      if (code >= 1 && code <= 3) { icon = "⛅"; desc = "구름 조금"; }
-      else if (code >= 45 && code <= 48) { icon = "🌫️"; desc = "안개"; }
-      else if (code >= 51 && code <= 67) { icon = "🌧️"; desc = "비"; }
-      else if (code >= 71 && code <= 77) { icon = "❄️"; desc = "눈"; }
-      else if (code >= 80) { icon = "🌦️"; desc = "소나기"; }
+      const curTemp = Math.round(data.current.temperature_2m);
+      const curInfo = getWeatherEmoji(data.current.weather_code);
+      document.getElementById('tempText').innerText = `${curTemp}°`;
+      document.getElementById('weatherIcon').innerText = curInfo.icon;
+      document.getElementById('weatherDesc').innerText = curInfo.desc;
 
-      document.getElementById('weatherIcon').innerText = icon;
-      document.getElementById('weatherDesc').innerText = desc;
+      // 내일부터 4일간 주간 예보
+      const days = ['일','월','화','수','목','금','토'];
+      let weekHtml = '';
+      for (let i = 1; i <= 4; i++) {
+        const dObj = new Date(data.daily.time[i]);
+        const dayName = days[dObj.getDay()];
+        const m = dObj.getMonth() + 1;
+        const d = dObj.getDate();
+        const wInfo = getWeatherEmoji(data.daily.weather_code[i]);
+        const tMin = Math.round(data.daily.temperature_2m_min[i]);
+        const tMax = Math.round(data.daily.temperature_2m_max[i]);
+        weekHtml += `
+          <div class="week-row">
+            <span>${m}/${d}(${dayName})</span>
+            <span>${wInfo.icon}</span>
+            <span>${tMin}° / <b>${tMax}°</b></span>
+          </div>
+        `;
+      }
+      document.getElementById('weeklyList').innerHTML = weekHtml;
     } catch (e) {
       document.getElementById('weatherDesc').innerText = "날씨 대기 중";
     }
   }
 
-  updateClock();
-  fetchMemos();
+  updateClockAndSleep();
+  fetchData();
   fetchWeather();
 
-  setInterval(updateClock, 15000);
-  setInterval(fetchMemos, 15000);
+  setInterval(updateClockAndSleep, 15000);
+  setInterval(fetchData, 15000);
   setInterval(fetchWeather, 1800000);
 </script>
 </body>
 </html>
-
