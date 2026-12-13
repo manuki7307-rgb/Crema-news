@@ -43,7 +43,7 @@
     vertical-align: top;
   }
 
-  /* 왼쪽 위: 쪽지함 (누적 스크롤 지원) */
+  /* 왼쪽 위: 쪽지함 (누적 스크롤 + 중요 상단 고정) */
   .memo-panel {
     border: 2.5px solid #000000;
     padding: 10px 12px;
@@ -74,13 +74,24 @@
     border: 1.5px solid #000000;
     padding: 5px 8px;
     margin-bottom: 5px;
+    background: #FFFFFF;
   }
   .memo-card.latest { border-width: 2.5px; }
+  .memo-card.pinned {
+    border-width: 2.5px;
+    background: #F2F2F2;
+  }
   .card-top { font-size: 11px; font-weight: bold; margin-bottom: 2px; overflow: hidden; }
+  .tag-pin {
+    background: #000000; color: #FFFFFF;
+    padding: 1px 5px; font-size: 10px;
+    margin-right: 4px;
+  }
   .tag-unread { background: #000; color: #FFF; padding: 1px 5px; font-size: 10px; float: right; }
-  .tag-read { border: 1px solid #000; padding: 0 4px; font-size: 10px; float: right; }
+  .tag-read { border: 1px solid #000; padding: 0 4px; font-size: 10px; float: right; background: #FFF; }
   .card-text { font-size: 15px; font-weight: bold; line-height: 1.25; }
-  .memo-card.latest .card-text { font-size: 17px; }
+  .memo-card.latest .card-text,
+  .memo-card.pinned .card-text { font-size: 17px; }
   .memo-empty { color: #555; font-size: 15px; font-weight: bold; text-align: center; padding-top: 24px; }
 
   .memo-footer {
@@ -187,7 +198,7 @@
           <div class="memo-empty">도착한 쪽지가 없습니다.</div>
         </div>
         <div class="memo-footer">
-          <button type="button" class="touch-btn" onclick="clearAllOnCrema()">비우기</button>
+          <button type="button" class="touch-btn" onclick="clearNormalOnCrema()">비우기</button>
           <button type="button" class="touch-btn primary" onclick="markAllRead()">✔ 읽음 확인</button>
         </div>
       </div>
@@ -360,26 +371,36 @@
         for (var k in mData) {
           if (mData.hasOwnProperty(k)) arr.push([k, mData[k]]);
         }
+        // 1순위: 중요 고정(pinned), 2순위: 최신순(createdAt)
         arr.sort(function(a, b) {
+          var pinA = a[1].pinned ? 1 : 0;
+          var pinB = b[1].pinned ? 1 : 0;
+          if (pinA !== pinB) return pinB - pinA;
           return (b[1].createdAt || 0) - (a[1].createdAt || 0);
         });
         cachedEntries = arr;
 
         var unread = 0;
+        var pinnedCount = 0;
         for (var i = 0; i < arr.length; i++) {
           if (!arr[i][1].read) unread++;
+          if (arr[i][1].pinned) pinnedCount++;
         }
-        countEl.innerText = unread > 0 ? ("새 쪽지 " + unread + "건 / 총 " + arr.length + "건") : ("총 " + arr.length + "건 (확인됨)");
+        var statusText = unread > 0 ? ("새 쪽지 " + unread + "건 / 총 " + arr.length + "건") : ("총 " + arr.length + "건");
+        if (pinnedCount > 0) statusText += " (고정 " + pinnedCount + ")";
+        countEl.innerText = statusText;
 
         var html = "";
         for (var j = 0; j < arr.length; j++) {
           var item = arr[j][1];
+          var isPinned = !!item.pinned;
+          var pinBadge = isPinned ? '<span class="tag-pin">고정</span>' : "";
           var tag = item.read
             ? '<span class="tag-read">확인 ' + (item.readTime || "") + "</span>"
             : '<span class="tag-unread">새 쪽지</span>';
-          var cardCls = j === 0 ? "memo-card latest" : "memo-card";
+          var cardCls = isPinned ? "memo-card pinned" : (j === 0 ? "memo-card latest" : "memo-card");
           var cleanText = (item.text || "").replace(/\n/g, " ");
-          html += '<div class="' + cardCls + '"><div class="card-top"><span>' +
+          html += '<div class="' + cardCls + '"><div class="card-top">' + pinBadge + '<span>' +
             (item.sender || "가족") + " · " + (item.time || "") + "</span>" + tag +
             '</div><div class="card-text">' + cleanText + "</div></div>";
         }
@@ -408,8 +429,21 @@
     ajaxSend("PATCH", DB_MEMOS + ".json", updates, fetchData);
   }
 
-  function clearAllOnCrema() {
-    ajaxSend("DELETE", DB_MEMOS + ".json", null, fetchData);
+  // 중요 고정 쪽지는 남기고 일반 쪽지만 비우기
+  function clearNormalOnCrema() {
+    if (!cachedEntries.length) return;
+    var updates = {};
+    var hasNormal = false;
+    for (var i = 0; i < cachedEntries.length; i++) {
+      var id = cachedEntries[i][0];
+      var item = cachedEntries[i][1];
+      if (!item.pinned) {
+        updates[id] = null;
+        hasNormal = true;
+      }
+    }
+    if (!hasNormal) return;
+    ajaxSend("PATCH", DB_MEMOS + ".json", updates, fetchData);
   }
 
   function fetchWeather() {
