@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.WindowManager;
 import android.webkit.SslErrorHandler;
 import android.webkit.WebChromeClient;
@@ -19,15 +17,6 @@ public class MainActivity extends Activity {
 
     private static final String BOARD_URL = "https://manuki7307-rgb.github.io/Crema-news/?v=3";
     private WebView webView;
-    private final Handler screenHandler = new Handler(Looper.getMainLooper());
-
-    private final Runnable screenPolicyRunnable = new Runnable() {
-        @Override
-        public void run() {
-            applyScreenKeepOnPolicy();
-            screenHandler.postDelayed(this, 60000L);
-        }
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,8 +34,8 @@ public class MainActivity extends Activity {
         settings.setDefaultTextEncodingName("UTF-8");
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        if (Build.VERSION.SDK_INT >= 21) {
+            settings.setMixedContentMode(0);
         }
 
         webView.setWebChromeClient(new WebChromeClient());
@@ -64,8 +53,13 @@ public class MainActivity extends Activity {
         });
 
         applyScreenKeepOnPolicy();
-        screenHandler.postDelayed(screenPolicyRunnable, 60000L);
         webView.loadUrl(BOARD_URL + "&ts=" + System.currentTimeMillis());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyScreenKeepOnPolicy();
     }
 
     private void applyScreenKeepOnPolicy() {
@@ -76,11 +70,5 @@ public class MainActivity extends Activity {
         } else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
-    }
-
-    @Override
-    protected void onDestroy() {
-        screenHandler.removeCallbacks(screenPolicyRunnable);
-        super.onDestroy();
     }
 }
