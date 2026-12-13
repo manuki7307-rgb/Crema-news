@@ -2,278 +2,515 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우리 집 크레마 쪽지 & 일정</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>우리 집 크레마 쪽지·일정 보내기</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    background: #F4F5F7; color: #111;
-    padding: 20px 16px; max-width: 500px; margin: 0 auto;
+    background: #F4F5F7;
+    color: #111111;
+    padding: 16px;
+    max-width: 540px;
+    margin: 0 auto;
   }
-  h1 { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
-  p.sub { font-size: 13px; color: #555; margin-bottom: 16px; }
+  .header {
+    background: #111111;
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 18px; font-weight: 800; }
+  .header p { font-size: 12px; color: #D0D0D0; margin-top: 4px; }
+  .board-link {
+    background: #FFFFFF;
+    color: #111111;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
 
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tab-btn {
-    flex: 1; padding: 12px; border: 1.5px solid #CCC; border-radius: 12px;
-    background: #FFF; font-size: 15px; font-weight: 800; cursor: pointer; color: #444;
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
   }
-  .tab-btn.active { background: #111; color: #FFF; border-color: #111; }
+  .tab-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1.5px solid #D0D0D0;
+    background: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    color: #555555;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+  }
 
   .card {
-    background: #FFF; border-radius: 16px; padding: 18px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 18px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #E5E7EB;
   }
-  label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #333; }
-  .sender-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .label {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #222222;
+  }
+
+  .sender-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
   .sender-btn {
-    flex: 1; padding: 10px; border: 1.5px solid #DDD; border-radius: 10px;
-    background: #FFF; font-size: 15px; font-weight: 700; cursor: pointer;
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid #D1D5DB;
+    background: #FAFAFA;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333333;
+    cursor: pointer;
   }
-  .sender-btn.active { background: #111; color: #FFF; border-color: #111; }
-
-  textarea, input[type="date"], input[type="text"] {
-    width: 100%; padding: 12px; border: 1.5px solid #DDD;
-    border-radius: 12px; font-size: 16px; margin-bottom: 12px; background: #FFF;
-  }
-  textarea { height: 100px; line-height: 1.5; resize: none; }
-  textarea:focus, input:focus { outline: none; border-color: #111; }
-
-  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .chip {
-    background: #F1F3F5; border: 1px solid #DDD; border-radius: 20px;
-    padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  .sender-btn.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
   }
 
-  .btn-group { display: flex; gap: 10px; }
-  button.action {
-    flex: 1; padding: 13px; border: none; border-radius: 12px;
-    font-size: 15px; font-weight: 800; cursor: pointer;
+  textarea, input[type="text"], input[type="date"] {
+    width: 100%;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #FFFFFF;
+    color: #111111;
   }
-  .send-btn { background: #111; color: #FFF; flex: 2; }
-  .clear-btn { background: #E9ECEF; color: #333; }
-  .status { margin-top: 10px; font-size: 13px; font-weight: 700; text-align: center; color: #0A7B3E; min-height: 18px; }
+  textarea {
+    min-height: 92px;
+    resize: vertical;
+    margin-bottom: 10px;
+  }
 
-  .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .list-item {
-    background: #FFF; border-radius: 12px; padding: 12px 14px;
-    margin-bottom: 8px; box-shadow: 0 1px 5px rgba(0,0,0,0.05);
-    border-left: 4px solid #111;
+  .pin-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #F9FAFB;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
   }
-  .list-item.read { border-left-color: #0A7B3E; opacity: 0.85; }
-  .item-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; margin-bottom: 4px; }
-  .badge-unread { background: #FFF3CD; color: #856404; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .badge-read { background: #D4EDDA; color: #155724; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
-  .item-text { font-size: 15px; font-weight: 700; color: #111; word-break: keep-all; }
-  .del-btn { background: none; border: none; color: #999; font-size: 14px; font-weight: 800; cursor: pointer; padding-left: 8px; }
-  .hidden { display: none; }
+  .pin-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #111111;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 11px;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .submit-btn:active { opacity: 0.85; }
+
+  .status-msg {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 18px;
+    color: #0F766E;
+  }
+
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .list-title { font-size: 15px; font-weight: 800; }
+  .small-btn {
+    border: 1px solid #D1D5DB;
+    background: #FFFFFF;
+    color: #222222;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .small-btn.danger {
+    color: #B91C1C;
+    border-color: #FECACA;
+    background: #FEF2F2;
+  }
+
+  .memo-item {
+    border: 1.5px solid #E5E7EB;
+    border-radius: 11px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+    background: #FFFFFF;
+  }
+  .memo-item.pinned {
+    border-color: #111111;
+    background: #F9FAFB;
+  }
+  .memo-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #555555;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .badge-pin {
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    margin-right: 5px;
+  }
+  .badge-read {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #EEF2FF;
+    color: #1E3A8A;
+  }
+  .badge-unread {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #FEF3C7;
+    color: #92400E;
+  }
+  .memo-body {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+  .memo-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  .event-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .event-date { font-size: 13px; font-weight: 800; color: #111111; }
+  .event-title { font-size: 14px; font-weight: 700; color: #374151; margin-top: 2px; }
 </style>
 </head>
 <body>
-  <h1>우리 집 크레마 보드 관리</h1>
-  <p class="sub">쪽지 전송과 공유 달력 일정을 실시간으로 업데이트합니다.</p>
+
+  <div class="header">
+    <div class="header-top">
+      <h1>우리 집 크레마 보드 컨트롤</h1>
+      <a class="board-link" href="./?v=3" target="_blank">보드 보기</a>
+    </div>
+    <p>쪽지와 일정을 보내면 거실 크레마에 자동 반영됩니다.</p>
+  </div>
 
   <div class="tabs">
-    <button type="button" class="tab-btn active" id="tabMemoBtn" onclick="switchTab('memo')">💬 실시간 쪽지</button>
-    <button type="button" class="tab-btn" id="tabCalBtn" onclick="switchTab('cal')">📅 달력 일정 등록</button>
+    <button type="button" class="tab-btn active" id="tabMemoBtn" onclick="switchTab('memo')">쪽지 보내기</button>
+    <button type="button" class="tab-btn" id="tabEventBtn" onclick="switchTab('event')">달력 일정 등록</button>
   </div>
 
-  <!-- 탭 1: 실시간 쪽지 -->
-  <div id="panelMemo">
+  <!-- 쪽지 탭 -->
+  <div id="memoSection">
     <div class="card">
-      <label>보내는 사람</label>
+      <span class="label">보내는 사람</span>
       <div class="sender-row">
-        <button type="button" class="sender-btn active" onclick="selectSender('남편', this)">남편 (만욱)</button>
-        <button type="button" class="sender-btn" onclick="selectSender('아내', this)">아내</button>
+        <button type="button" class="sender-btn active" id="senderManwook" onclick="setSender('남편')">남편</button>
+        <button type="button" class="sender-btn" id="senderWife" onclick="setSender('아내')">아내</button>
       </div>
-      <label>오늘 한 일 / 전할 말</label>
-      <textarea id="msgInput" placeholder="예: 점심 헬스장 푸쉬업 완료! 오늘 저녁은 7시반쯤 도착 예정이야~"></textarea>
-      <div class="btn-group">
-        <button type="button" class="action clear-btn" onclick="clearAllMemos()">전체 비우기</button>
-        <button type="button" class="action send-btn" onclick="sendMemo()">크레마로 보내기</button>
-      </div>
-      <div id="memoStatus" class="status"></div>
+
+      <label class="label" for="memoInput">쪽지 내용 (장보기·냉장고 파먹기·안부)</label>
+      <textarea id="memoInput" placeholder="예: 주말 장보기 - 두유, 계란, 사과 / 오늘 저녁 냉장고 파먹기 어때?"></textarea>
+
+      <label class="pin-option">
+        <input type="checkbox" id="pinCheckbox">
+        <span>📌 중요 상단 고정 (새 쪽지가 와도 맨 위에 계속 표시)</span>
+      </label>
+
+      <button type="button" class="submit-btn" onclick="sendMemo()">크레마로 쪽지 보내기</button>
+      <div class="status-msg" id="memoStatus"></div>
     </div>
 
-    <div class="section-title">
-      <span>누적 쪽지 기록 (최신순)</span>
-      <button type="button" onclick="loadHistory()" style="background:none;border:none;color:#555;font-size:13px;cursor:pointer;">새로고침 ↻</button>
+    <div class="card">
+      <div class="list-header">
+        <span class="list-title">누적 쪽지 목록</span>
+        <button type="button" class="small-btn danger" onclick="clearAllMemos()">전체 삭제</button>
+      </div>
+      <div id="memoHistory">불러오는 중...</div>
     </div>
-    <div id="historyList">불러오는 중...</div>
   </div>
 
-  <!-- 탭 2: 달력 일정 등록 -->
-  <div id="panelCal" class="hidden">
+  <!-- 일정 탭 -->
+  <div id="eventSection" style="display:none;">
     <div class="card">
-      <label>날짜 선택</label>
-      <input type="date" id="eventDate">
+      <label class="label" for="eventDate">날짜 선택</label>
+      <input type="date" id="eventDate" style="margin-bottom:12px;">
 
-      <label>일정 내용 (달력 칸에 짧게 표시됩니다)</label>
-      <input type="text" id="eventText" maxlength="14" placeholder="예: 저녁 회식 / 7시반 퇴근 / 연차">
+      <label class="label" for="eventTitle">일정 내용</label>
+      <input type="text" id="eventTitle" placeholder="예: 경동시장, 수원 화성 산책" style="margin-bottom:12px;">
 
-      <div class="quick-chips">
-        <span class="chip" onclick="fillChip('저녁 회식')">🍻 저녁 회식</span>
-        <span class="chip" onclick="fillChip('7시반 퇴근')">🕖 7시반 퇴근</span>
-        <span class="chip" onclick="fillChip('연차 휴가')">🌴 연차 휴가</span>
-        <span class="chip" onclick="fillChip('드럼 레슨')">🥁 드럼 레슨</span>
-        <span class="chip" onclick="fillChip('저녁 약속')">🍽️ 저녁 약속</span>
-      </div>
-
-      <div class="btn-group">
-        <button type="button" class="action send-btn" onclick="saveEvent()">달력에 일정 저장</button>
-      </div>
-      <div id="calStatus" class="status"></div>
+      <button type="button" class="submit-btn" onclick="saveEvent()">달력에 일정 저장</button>
+      <div class="status-msg" id="eventStatus"></div>
     </div>
 
-    <div class="section-title">
-      <span>등록된 달력 일정</span>
-      <button type="button" onclick="loadEvents()" style="background:none;border:none;color:#555;font-size:13px;cursor:pointer;">새로고침 ↻</button>
+    <div class="card">
+      <div class="list-header">
+        <span class="list-title">등록된 달력 일정</span>
+      </div>
+      <div id="eventList">불러오는 중...</div>
     </div>
-    <div id="eventList">불러오는 중...</div>
   </div>
 
 <script>
-  const DB_MEMOS = "https://crema-memo-default-rtdb.firebaseio.com/memos";
-  const DB_EVENTS = "https://crema-memo-default-rtdb.firebaseio.com/events";
+  const DB_BASE = "https://crema-memo-default-rtdb.firebaseio.com";
   let currentSender = "남편";
 
-  // 오늘 날짜 기본 세팅
-  document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
-
-  function switchTab(tab) {
-    document.getElementById('panelMemo').classList.toggle('hidden', tab !== 'memo');
-    document.getElementById('panelCal').classList.toggle('hidden', tab !== 'cal');
-    document.getElementById('tabMemoBtn').classList.toggle('active', tab === 'memo');
-    document.getElementById('tabCalBtn').classList.toggle('active', tab === 'cal');
-    if (tab === 'cal') loadEvents();
-    else loadHistory();
-  }
-
-  function selectSender(name, btn) {
-    currentSender = name;
-    document.querySelectorAll('.sender-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  function fillChip(txt) {
-    document.getElementById('eventText').value = txt;
+  function pad2(n) {
+    return n < 10 ? "0" + n : "" + n;
   }
 
   function formatNow() {
     const now = new Date();
-    const days = ['일','월','화','수','목','금','토'];
-    return `${now.getMonth() + 1}/${now.getDate()}(${days[now.getDay()]}) ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    return `${pad2(now.getMonth() + 1)}/${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
   }
 
-  async function loadHistory() {
-    const listEl = document.getElementById('historyList');
-    try {
-      const res = await fetch(DB_MEMOS + ".json?t=" + Date.now());
-      const data = await res.json();
-      if (!data) {
-        listEl.innerHTML = `<div style="text-align:center;color:#777;padding:16px;">저장된 쪽지가 없습니다.</div>`;
-        return;
-      }
-      const entries = Object.entries(data).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      listEl.innerHTML = entries.map(([id, item]) => {
-        const isRead = item.read === true;
-        const badge = isRead
-          ? `<span class="badge-read">✔ 확인완료 (${item.readTime || ''})</span>`
-          : `<span class="badge-unread">미확인</span>`;
-        return `
-          <div class="list-item ${isRead ? 'read' : ''}">
-            <div class="item-top">
-              <span><b>${item.sender || '가족'}</b> · ${item.time || ''}</span>
-              <div>${badge}<button class="del-btn" onclick="deleteMemo('${id}')">✕</button></div>
-            </div>
-            <div class="item-text">${(item.text || '').replace(/\n/g, '<br>')}</div>
-          </div>
-        `;
-      }).join('');
-    } catch (e) { listEl.innerText = "불러오기 실패"; }
+  function setTodayDefault() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = pad2(now.getMonth() + 1);
+    const d = pad2(now.getDate());
+    document.getElementById("eventDate").value = `${y}-${m}-${d}`;
+  }
+
+  function switchTab(tab) {
+    const isMemo = tab === "memo";
+    document.getElementById("memoSection").style.display = isMemo ? "block" : "none";
+    document.getElementById("eventSection").style.display = isMemo ? "none" : "block";
+    document.getElementById("tabMemoBtn").classList.toggle("active", isMemo);
+    document.getElementById("tabEventBtn").classList.toggle("active", !isMemo);
+    if (!isMemo) loadEvents();
+    else loadMemos();
+  }
+
+  function setSender(name) {
+    currentSender = name;
+    document.getElementById("senderManwook").classList.toggle("active", name === "남편");
+    document.getElementById("senderWife").classList.toggle("active", name === "아내");
   }
 
   async function sendMemo() {
-    const text = document.getElementById('msgInput').value.trim();
-    if (!text) return alert("보낼 내용을 입력해 주세요.");
-    const status = document.getElementById('memoStatus');
-    status.innerText = "전송 중...";
+    const input = document.getElementById("memoInput");
+    const pinBox = document.getElementById("pinCheckbox");
+    const status = document.getElementById("memoStatus");
+    const text = input.value.trim();
+
+    if (!text) {
+      status.style.color = "#B91C1C";
+      status.textContent = "쪽지 내용을 먼저 입력해 주세요.";
+      return;
+    }
+
+    const payload = {
+      sender: currentSender,
+      text: text,
+      pinned: !!pinBox.checked,
+      time: formatNow(),
+      createdAt: Date.now(),
+      read: false,
+      readTime: ""
+    };
+
     try {
-      await fetch(DB_MEMOS + ".json", {
+      const res = await fetch(`${DB_BASE}/memos.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sender: currentSender, text: text, time: formatNow(),
-          createdAt: Date.now(), read: false, readTime: ""
-        })
+        body: JSON.stringify(payload)
       });
-      status.innerText = "✔ 크레마로 전송 완료!";
-      document.getElementById('msgInput').value = "";
-      loadHistory();
-    } catch (e) { status.innerText = "오류: " + e.message; }
+      if (!res.ok) throw new Error("전송 실패");
+      input.value = "";
+      pinBox.checked = false;
+      status.style.color = "#0F766E";
+      status.textContent = payload.pinned
+        ? "중요 고정 쪽지로 전송 완료! (크레마 상단 고정)"
+        : "쪽지 전송 완료! (약 15초 내 크레마 반영)";
+      await loadMemos();
+    } catch (e) {
+      status.style.color = "#B91C1C";
+      status.textContent = "전송 중 오류가 발생했습니다.";
+    }
+  }
+
+  async function togglePin(id, currentPinned) {
+    await fetch(`${DB_BASE}/memos/${id}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pinned: !currentPinned })
+    });
+    await loadMemos();
   }
 
   async function deleteMemo(id) {
-    if (!confirm("이 쪽지를 지울까요?")) return;
-    await fetch(`${DB_MEMOS}/${id}.json`, { method: "DELETE" });
-    loadHistory();
+    await fetch(`${DB_BASE}/memos/${id}.json`, { method: "DELETE" });
+    await loadMemos();
   }
 
   async function clearAllMemos() {
-    if (!confirm("누적된 쪽지를 모두 지울까요?")) return;
-    await fetch(DB_MEMOS + ".json", { method: "DELETE" });
-    document.getElementById('memoStatus').innerText = "✔ 모든 쪽지를 비웠습니다.";
-    loadHistory();
+    if (!confirm("누적된 쪽지를 모두 삭제할까요?")) return;
+    await fetch(`${DB_BASE}/memos.json`, { method: "DELETE" });
+    await loadMemos();
+  }
+
+  async function loadMemos() {
+    const wrap = document.getElementById("memoHistory");
+    try {
+      const res = await fetch(`${DB_BASE}/memos.json?t=${Date.now()}`);
+      const data = await res.json();
+      if (!data) {
+        wrap.innerHTML = '<div style="color:#6B7280;font-size:13px;">등록된 쪽지가 없습니다.</div>';
+        return;
+      }
+
+      const entries = Object.entries(data).sort((a, b) => {
+        const pinA = a[1].pinned ? 1 : 0;
+        const pinB = b[1].pinned ? 1 : 0;
+        if (pinA !== pinB) return pinB - pinA;
+        return (b[1].createdAt || 0) - (a[1].createdAt || 0);
+      });
+
+      wrap.innerHTML = entries.map(([id, item]) => {
+        const isPinned = !!item.pinned;
+        const pinBadge = isPinned ? '<span class="badge-pin">중요 고정</span>' : "";
+        const readBadge = item.read
+          ? `<span class="badge-read">확인 ${item.readTime || ""}</span>`
+          : `<span class="badge-unread">안 읽음</span>`;
+        return `
+          <div class="memo-item ${isPinned ? "pinned" : ""}">
+            <div class="memo-meta">
+              <span>${pinBadge}${item.sender || "가족"} · ${item.time || ""}</span>
+              ${readBadge}
+            </div>
+            <div class="memo-body">${(item.text || "").replace(/</g, "&lt;")}</div>
+            <div class="memo-actions">
+              <button type="button" class="small-btn" onclick="togglePin('${id}', ${isPinned})">${isPinned ? "고정 해제" : "상단 고정"}</button>
+              <button type="button" class="small-btn danger" onclick="deleteMemo('${id}')">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    } catch (e) {
+      wrap.innerHTML = '<div style="color:#B91C1C;font-size:13px;">목록을 불러오지 못했습니다.</div>';
+    }
   }
 
   async function saveEvent() {
-    const dateVal = document.getElementById('eventDate').value;
-    const textVal = document.getElementById('eventText').value.trim();
-    if (!dateVal || !textVal) return alert("날짜와 일정 내용을 모두 입력해 주세요.");
-    const status = document.getElementById('calStatus');
-    status.innerText = "달력에 반영 중...";
+    const dateVal = document.getElementById("eventDate").value;
+    const titleVal = document.getElementById("eventTitle").value.trim();
+    const status = document.getElementById("eventStatus");
+
+    if (!dateVal || !titleVal) {
+      status.style.color = "#B91C1C";
+      status.textContent = "날짜와 일정 내용을 모두 입력해 주세요.";
+      return;
+    }
+
     try {
-      await fetch(`${DB_EVENTS}/${dateVal}.json`, {
+      const res = await fetch(`${DB_BASE}/events/${dateVal}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: textVal, updatedAt: Date.now() })
+        body: JSON.stringify({ title: titleVal, updatedAt: Date.now() })
       });
-      status.innerText = `✔ ${dateVal} 일정 반영 완료!`;
-      document.getElementById('eventText').value = "";
-      loadEvents();
-    } catch (e) { status.innerText = "오류: " + e.message; }
-  }
-
-  async function loadEvents() {
-    const listEl = document.getElementById('eventList');
-    try {
-      const res = await fetch(DB_EVENTS + ".json?t=" + Date.now());
-      const data = await res.json();
-      if (!data) {
-        listEl.innerHTML = `<div style="text-align:center;color:#777;padding:16px;">등록된 달력 일정이 없습니다.</div>`;
-        return;
-      }
-      const entries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
-      listEl.innerHTML = entries.map(([dateKey, item]) => `
-        <div class="list-item">
-          <div class="item-top">
-            <span><b>${dateKey}</b></span>
-            <button class="del-btn" onclick="deleteEvent('${dateKey}')">✕ 삭제</button>
-          </div>
-          <div class="item-text">${item.title}</div>
-        </div>
-      `).join('');
-    } catch (e) { listEl.innerText = "불러오기 실패"; }
+      if (!res.ok) throw new Error("저장 실패");
+      document.getElementById("eventTitle").value = "";
+      status.style.color = "#0F766E";
+      status.textContent = `${dateVal} 일정 저장 완료!`;
+      await loadEvents();
+    } catch (e) {
+      status.style.color = "#B91C1C";
+      status.textContent = "일정 저장 중 오류가 발생했습니다.";
+    }
   }
 
   async function deleteEvent(dateKey) {
-    if (!confirm(`${dateKey} 일정을 삭제할까요?`)) return;
-    await fetch(`${DB_EVENTS}/${dateKey}.json`, { method: "DELETE" });
-    loadEvents();
+    await fetch(`${DB_BASE}/events/${dateKey}.json`, { method: "DELETE" });
+    await loadEvents();
   }
 
-  loadHistory();
+  async function loadEvents() {
+    const wrap = document.getElementById("eventList");
+    try {
+      const res = await fetch(`${DB_BASE}/events.json?t=${Date.now()}`);
+      const data = await res.json();
+      if (!data) {
+        wrap.innerHTML = '<div style="color:#6B7280;font-size:13px;">등록된 일정이 없습니다.</div>';
+        return;
+      }
+      const keys = Object.keys(data).sort();
+      wrap.innerHTML = keys.map(k => `
+        <div class="event-row">
+          <div>
+            <div class="event-date">${k}</div>
+            <div class="event-title">${(data[k].title || "").replace(/</g, "&lt;")}</div>
+          </div>
+          <button type="button" class="small-btn danger" onclick="deleteEvent('${k}')">삭제</button>
+        </div>
+      `).join("");
+    } catch (e) {
+      wrap.innerHTML = '<div style="color:#B91C1C;font-size:13px;">일정을 불러오지 못했습니다.</div>';
+    }
+  }
+
+  setTodayDefault();
+  loadMemos();
 </script>
 </body>
 </html>
